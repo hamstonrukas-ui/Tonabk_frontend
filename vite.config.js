@@ -38,6 +38,8 @@ export default defineConfig(({ mode }) => {
         ],
       },
       workbox: {
+        // Notifications push : charge le gestionnaire public/push-sw.js dans le service worker
+        importScripts: ["push-sw.js"],
         // App shell (JS/CSS/HTML) : mis en cache automatiquement par le plugin
         // Stratégie pour les appels réseau qu'on ne gère pas déjà nous-même (cachedFetch) :
         runtimeCaching: [

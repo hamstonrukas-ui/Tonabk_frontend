@@ -1,11 +1,11 @@
 import { NavLink } from "react-router-dom";
-import { Home, Store, Building2, Search } from "lucide-react";
+import { Home, Store, Building2, Sparkles } from "lucide-react";
 
 const onglets = [
   { to: "/", label: "Accueil", icon: Home, end: true },
   { to: "/boutique", label: "Boutique", icon: Store },
   { to: "/location", label: "Location", icon: Building2 },
-  { to: "/requete", label: "Requête", icon: Search },
+  { to: "/tona-ia", label: "Tona IA", icon: Sparkles },
 ];
 
 export default function BarreNavigation() {

@@ -11,13 +11,16 @@ export default function BandeauNotifications() {
   useEffect(() => {
     if (!pushDispo()) return;
     if (Notification.permission === "granted") { synchroniserAbonnement(); return; }
+    // Notifications bloquées : le navigateur ne permet plus de redemander, mais on explique comment les réactiver
+    if (Notification.permission === "denied") {
+      try { if (sessionStorage.getItem(CLE)) return; } catch {}
+      const t2 = setTimeout(() => { setEtat("bloque"); setVisible(true); }, 4000);
+      return () => clearTimeout(t2);
+    }
     if (Notification.permission !== "default") return;
-    let testeur = false;
-    try { testeur = localStorage.getItem("tonabk_testeur") === "1"; } catch {}
-    let ignore = 0;
-    try { ignore = Number(localStorage.getItem(CLE) || 0); } catch {}
-    if (!testeur && Date.now() - ignore < 14 * 86400000) return;
-    const t = setTimeout(() => setVisible(true), testeur ? 1500 : 15000);
+    // Proposé à CHAQUE ouverture tant que l'utilisateur n'a pas accepté (la fermeture ne vaut que pour la session en cours)
+    try { if (sessionStorage.getItem(CLE)) return; } catch {}
+    const t = setTimeout(() => setVisible(true), 2000);
     return () => clearTimeout(t);
   }, []);
 
@@ -28,11 +31,31 @@ export default function BandeauNotifications() {
     else setEtat("erreur");
   };
   const ignorer = () => {
-    try { localStorage.setItem(CLE, String(Date.now())); } catch {}
+    try { sessionStorage.setItem(CLE, "1"); } catch {}
     setVisible(false);
   };
 
   if (!visible) return null;
+
+  if (etat === "bloque") {
+    return (
+      <div className="fixed bottom-20 left-3 right-3 z-40 max-w-md mx-auto bg-[#1B1B1B] rounded-xl p-3 shadow-lg">
+        <div className="flex items-start gap-3">
+          <div className="w-10 h-10 rounded-lg bg-[#F5720C] flex items-center justify-center flex-shrink-0">
+            <Bell size={18} className="text-white" />
+          </div>
+          <div className="flex-1">
+            <p className="text-sm font-bold text-white">Les notifications sont bloquées</p>
+            <p className="text-[11px] text-gray-300 mt-0.5">
+              Pour recevoir les soldes et nouveautés : touchez le cadenas à côté de l'adresse du site, puis « Autorisations » ou « Paramètres du site » → « Notifications » → « Autoriser ». Revenez ensuite sur TonaBk.
+            </p>
+          </div>
+          <button onClick={ignorer} className="text-gray-400 flex-shrink-0"><X size={16} /></button>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="fixed bottom-20 left-3 right-3 z-40 max-w-md mx-auto bg-[#1B1B1B] rounded-xl p-3 flex items-center gap-3 shadow-lg">
       <div className="w-10 h-10 rounded-lg bg-[#F5720C] flex items-center justify-center flex-shrink-0">

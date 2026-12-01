@@ -10,6 +10,7 @@ import { CartProvider } from "./context/CartContext";
 // Accueil
 import Accueil from "./pages/Accueil";
 import LienAgent from "./pages/LienAgent";
+import StudioVideo from "./pages/Studio/StudioVideo";
 import ListeExpeditions from "./pages/Expeditions/ListeExpeditions";
 import DetailExpedition from "./pages/Expeditions/DetailExpedition";
 import DepotColis from "./pages/Expeditions/DepotColis";
@@ -128,6 +129,7 @@ export default function App() {
           <Route path="/soldes/:id" element={<AppLayout><DetailSolde /></AppLayout>} />
           <Route path="/nouveautes" element={<AppLayout><ListeNouveautes /></AppLayout>} />
           <Route path="/nouveautes/publier" element={<AppLayout><PublierNouveaute /></AppLayout>} />
+          <Route path="/studio-video" element={<AppLayout><StudioVideo /></AppLayout>} />
           <Route path="/kisakoshi" element={<AppLayout><ListeKisakoshi /></AppLayout>} />
           <Route path="/kisakoshi/publier" element={<AppLayout><PublierKisakoshi /></AppLayout>} />
 

@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import BarreNavigation from "./components/BarreNavigation";
 import InstallButton from "./components/InstallButton";
+import BandeauNotifications from "./components/BandeauNotifications";
 import ActualiserBouton from "./components/ActualiserBouton";
 import AidePage from "./components/AidePage";
 import { CartProvider } from "./context/CartContext";
@@ -102,6 +103,7 @@ export default function App() {
       <SuiviPages />
       <CartProvider>
         <InstallButton />
+        <BandeauNotifications />
         <Routes>
           {/* Accueil */}
           <Route path="/" element={<AppLayout><Accueil /></AppLayout>} />

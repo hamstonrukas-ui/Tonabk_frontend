@@ -257,6 +257,7 @@ export default function Accueil() {
                   >
                     <Truck size={14} className="text-[#F5720C]" /> Commandes
                   </Link>
+                  <Link to="/requete" onClick={() => setMenuOuvert(false)} className="flex items-center gap-2 px-4 py-3 text-xs font-semibold text-[#1B1B1B] border-b border-gray-100"><Search size={14} className="text-[#F5720C]" /> Requête</Link>
                   <Link
                     to="/expeditions"
                     onClick={() => setMenuOuvert(false)}
@@ -297,16 +298,6 @@ export default function Accueil() {
         <span className="text-xs font-extrabold text-white">Voir les Soldes du moment</span>
         <ChevronRight size={14} className="text-white/60 ml-auto" />
       </Link>
-
-      <div className="mx-3 lg:mx-8 mt-3 bg-[#1B1B1B] rounded-xl p-3 flex items-center gap-3 max-w-3xl">
-        <span className="text-xl">🔎</span>
-        <div className="flex-1">
-          <p className="text-xs font-bold text-white">Introuvable ? On le cherche pour vous.</p>
-        </div>
-        <Link to="/requete/publier" className="bg-[#F5720C] text-[10px] font-bold px-3 py-1.5 rounded-full whitespace-nowrap">
-          Demander
-        </Link>
-      </div>
 
       {/* Ligne de catégories : "Tous les articles" puis les catégories, à faire défiler vers la droite */}
       <div className="flex items-center gap-2 px-3 lg:px-8 pt-4 pb-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
@@ -547,4 +538,3 @@ export default function Accueil() {
   );
   }
     
-

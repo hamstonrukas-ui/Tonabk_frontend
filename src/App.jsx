@@ -51,6 +51,7 @@ import Publier from "./pages/Location/Publier";
 import GererMesMaisons from "./pages/Location/GererMesMaisons";
 
 // Requête
+import TonaIA from "./pages/TonaIA/TonaIA";
 import ListeRequetes from "./pages/Requete/ListeRequetes";
 import PublierRequete from "./pages/Requete/PublierRequete";
 import DetailRequete from "./pages/Requete/DetailRequete";
@@ -150,6 +151,9 @@ export default function App() {
           <Route path="/location/favoris" element={<AppLayout><FavorisLocation /></AppLayout>} />
           <Route path="/location/publier" element={<AppLayout><Publier /></AppLayout>} />
           <Route path="/location/mes-maisons" element={<AppLayout><GererMesMaisons /></AppLayout>} />
+
+          {/* Tona IA */}
+          <Route path="/tona-ia" element={<AppLayout><TonaIA /></AppLayout>} />
 
           {/* Requête */}
           <Route path="/requete" element={<AppLayout><ListeRequetes /></AppLayout>} />

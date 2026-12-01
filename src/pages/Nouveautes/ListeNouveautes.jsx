@@ -24,6 +24,8 @@ function Visionneuse({ groupes, depart, onFermer, onVue }) {
   const [i, setI] = useState(0);
   const [progres, setProgres] = useState(0);
   const enPause = useRef(false);
+  const videoRef = useRef(null);
+  const dureeMs = useRef(DUREE_MS);
   const ecoule = useRef(0);
   const debutAppui = useRef(0);
 
@@ -50,19 +52,21 @@ function Visionneuse({ groupes, depart, onFermer, onVue }) {
   suivantRef.current = suivant;
   useEffect(() => {
     ecoule.current = 0;
+    dureeMs.current = item.video ? 15000 : DUREE_MS; // une vidéo règle sa vraie durée dès qu'elle est lue
     setProgres(0);
     const t = setInterval(() => {
       if (enPause.current) return;
       ecoule.current += 50;
-      setProgres(Math.min(1, ecoule.current / DUREE_MS));
-      if (ecoule.current >= DUREE_MS) suivantRef.current();
+      setProgres(Math.min(1, ecoule.current / dureeMs.current));
+      if (ecoule.current >= dureeMs.current) suivantRef.current();
     }, 50);
     return () => clearInterval(t);
   }, [item.cle]);
 
-  const surAppui = () => { enPause.current = true; debutAppui.current = Date.now(); };
+  const surAppui = () => { enPause.current = true; debutAppui.current = Date.now(); videoRef.current?.pause(); };
   const surRelache = (e) => {
     enPause.current = false;
+    videoRef.current?.play().catch(() => {});
     if (Date.now() - debutAppui.current > 250) return; // appui long = simple pause
     const x = e.clientX / window.innerWidth;
     if (x < 0.3) precedent(); else suivant();
@@ -99,7 +103,16 @@ function Visionneuse({ groupes, depart, onFermer, onVue }) {
       </div>
 
       <div className="flex-1 flex items-center justify-center" onPointerDown={surAppui} onPointerUp={surRelache} onPointerLeave={() => { enPause.current = false; }}>
-        <img src={item.photo} alt="" draggable={false} className="max-w-full max-h-full object-contain pointer-events-none" />
+        {item.video ? (
+          <video
+            key={item.cle} ref={videoRef} src={item.video} poster={item.photo} autoPlay playsInline
+            onLoadedMetadata={(e) => { if (e.currentTarget.duration > 0) dureeMs.current = e.currentTarget.duration * 1000 + 300; }}
+            onLoadedData={(e) => { e.currentTarget.play().catch(() => { e.currentTarget.muted = true; e.currentTarget.play().catch(() => {}); }); }}
+            className="max-w-full max-h-full object-contain pointer-events-none"
+          />
+        ) : (
+          <img src={item.photo} alt="" draggable={false} className="max-w-full max-h-full object-contain pointer-events-none" />
+        )}
       </div>
 
       <div className="absolute bottom-0 left-0 right-0 z-20 px-4 pb-6 pt-12 bg-gradient-to-t from-black/80 to-transparent">
@@ -150,7 +163,9 @@ export default function ListeNouveautes() {
       gr.items.sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
       gr.derniere = gr.items[gr.items.length - 1];
       gr.slides = gr.items.flatMap((n) =>
-        (n.photos?.length ? n.photos : [n.photo_url]).map((photo, k) => ({ ...n, photo, cle: `${n.id}-${k}` }))
+        n.video_url
+          ? [{ ...n, photo: n.photo_url, video: n.video_url, cle: `${n.id}-v` }]
+          : (n.photos?.length ? n.photos : [n.photo_url]).map((photo, k) => ({ ...n, photo, cle: `${n.id}-${k}` }))
       );
       gr.nonVue = gr.items.some((x) => !vues.has(x.id));
     }

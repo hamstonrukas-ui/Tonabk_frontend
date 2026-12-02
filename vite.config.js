@@ -53,6 +53,16 @@ export default defineConfig(({ mode }) => {
             },
           },
           {
+            // Photos des articles stockées sur Supabase Storage — mise en cache longue durée
+            urlPattern: ({ url }) => url.hostname.endsWith("supabase.co") && url.pathname.includes("/storage/v1/object/public/articles/"),
+            handler: "CacheFirst",
+            options: {
+              cacheName: "tonabk-photos-supabase",
+              expiration: { maxEntries: 400, maxAgeSeconds: 365 * 24 * 60 * 60 },
+              cacheableResponse: { statuses: [0, 200] },
+            },
+          },
+          {
             // Appels API backend : réseau en priorité, cache en secours si hors ligne
             urlPattern: ({ url }) => url.pathname.startsWith("/api"),
             handler: "NetworkFirst",

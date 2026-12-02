@@ -5,16 +5,17 @@ import { supabase } from "../../lib/supabaseClient";
 import { API_URL } from "../../lib/api";
 
 const SUGGESTIONS = [
-  "Quel business lancer avec 200 $ à Bukavu ?",
-  "Quelles activités sont rentables en ce moment ?",
-  "Combien coûte un sac de ciment ?",
-  "Quels papiers pour ouvrir une boutique ?",
-  "Prix du sac de riz au marché",
+  "Quel est le prix d'une veste ?",
+  "Comment créer ma boutique sur TonaBk ?",
+  "Où se trouve le marché de Kadutu ?",
+  "Quel business lancer avec 200 $ ?",
+  "Décris-moi le quartier Nyalukemba",
+  "Comment louer une maison ?",
 ];
 
 const BIENVENUE = {
   role: "assistant",
-  texte: "Bonjour ! Je suis Tona IA. Posez-moi vos questions sur le commerce à Bukavu : quel business lancer, les prix, les démarches. Je réponds uniquement avec les informations vérifiées par l'équipe TonaBk, avec la date du relevé.",
+  texte: "Bonjour, je suis Tona IA, l'assistante de TonaBk à Bukavu. Je peux vous aider sur :\n\n• TonaBk : comment fonctionne l'application (boutique, commande, location, requête, expédition de colis…)\n• Les articles et leurs prix actuellement en vente\n• Bukavu : communes, quartiers, points de repère, adresses (stade, marchés…)\n• Le business : quelle activité lancer, les démarches, ce qui est rentable\n\nPosez votre question ci-dessous.",
 };
 
 export default function TonaIA() {
@@ -55,7 +56,7 @@ export default function TonaIA() {
         <div className="w-8 h-8 rounded-full bg-[#F5720C] flex items-center justify-center"><Sparkles size={16} /></div>
         <div>
           <p className="text-sm font-bold leading-tight">Tona IA</p>
-          <p className="text-[10px] text-gray-300 leading-tight">Infos commerciales vérifiées à Bukavu</p>
+          <p className="text-[10px] text-gray-300 leading-tight">Application, prix, Bukavu et business</p>
         </div>
       </div>
 

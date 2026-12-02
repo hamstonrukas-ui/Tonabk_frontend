@@ -41,7 +41,7 @@ export default function TonaIA() {
       });
       const d = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(d.error || "Erreur, réessayez");
-      setMessages((m) => [...m, { role: "assistant", texte: d.reponse, sources: d.sources, transmise: d.transmise }]);
+      setMessages((m) => [...m, { role: "assistant", texte: d.reponse, sources: d.sources, articles: d.articles, transmise: d.transmise }]);
     } catch (e) {
       setMessages((m) => [...m, { role: "assistant", texte: e.message || "Impossible de contacter le serveur", erreur: true }]);
     }
@@ -67,6 +67,20 @@ export default function TonaIA() {
               {m.sources?.length > 0 && (
                 <div className="mt-2 pt-2 border-t border-gray-100 text-[10px] text-gray-500 space-y-0.5">
                   {m.sources.map((s, k) => <p key={k}>📍 {s.titre} · {s.source}{s.date ? ` · relevé le ${s.date}` : ""}</p>)}
+                </div>
+              )}
+              {m.articles?.length > 0 && (
+                <div className="mt-2 grid grid-cols-2 gap-2">
+                  {m.articles.map((a) => (
+                    <Link key={a.id} to={`/boutique/produit/${a.id}`} className="bg-gray-50 rounded-xl overflow-hidden border border-gray-100 block">
+                      {a.photo && <img src={a.photo} alt="" loading="lazy" className="w-full h-24 object-cover" />}
+                      <div className="p-2">
+                        <p className="text-[11px] font-semibold leading-tight line-clamp-2">{a.nom}</p>
+                        <p className="text-xs font-extrabold text-[#F5720C]">{a.prix} {a.devise}</p>
+                        <p className="text-[10px] text-gray-500 truncate">{a.boutique}</p>
+                      </div>
+                    </Link>
+                  ))}
                 </div>
               )}
               {m.transmise && <p className="mt-2 text-[10px] text-[#F5720C] font-semibold">Votre question a été transmise à l'équipe TonaBk pour compléter nos informations.</p>}

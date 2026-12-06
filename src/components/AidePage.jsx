@@ -30,6 +30,12 @@ export default function AidePage() {
     return () => clearTimeout(t);
   }, [id]);
   useEffect(() => arreter, []);
+  // Ouverture à la demande (depuis un menu) : window.dispatchEvent(new Event("tonabk:aide"))
+  useEffect(() => {
+    const ouvrir = () => setOuvert(true);
+    window.addEventListener("tonabk:aide", ouvrir);
+    return () => window.removeEventListener("tonabk:aide", ouvrir);
+  }, []);
 
   if (!id || !AIDES[id]) return null;
 
@@ -46,7 +52,7 @@ export default function AidePage() {
   return (
     <>
       {ouvert && (
-        <div className="fixed left-3 right-3 bottom-[148px] z-50 max-w-sm bg-white rounded-2xl shadow-xl border border-[#F5720C]/30 p-4">
+        <div className="fixed left-3 right-3 bottom-24 z-50 max-w-sm bg-white rounded-2xl shadow-xl border border-[#F5720C]/30 p-4">
           <p className="text-xs font-extrabold text-[#F5720C]">💡 Comment ça marche ici ?</p>
           <p className="text-[13px] text-gray-700 mt-1.5 leading-snug">{AIDES[id]}</p>
           <div className="flex items-center gap-2 mt-3">
@@ -59,13 +65,6 @@ export default function AidePage() {
           </div>
         </div>
       )}
-      <button
-        onClick={() => (ouvert ? fermer() : setOuvert(true))}
-        aria-label="Aide sur cette page"
-        className="fixed left-4 bottom-24 z-40 w-11 h-11 rounded-full bg-white shadow-lg border border-[#F5720C]/40 flex items-center justify-center text-[#F5720C] font-extrabold text-lg"
-      >
-        {url ? "🔊" : "?"}
-      </button>
     </>
   );
 }

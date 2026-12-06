@@ -1,6 +1,6 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useMemo } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { Search, ShoppingBag, BadgeCheck, ChevronLeft, ChevronRight, Store, Flame, Loader2, Menu, Truck, Sparkles, Briefcase, Play, Share2, Copy, Check, Info, Package } from "lucide-react";
+import { Search, ShoppingBag, BadgeCheck, ChevronLeft, ChevronRight, Store, Flame, Loader2, Menu, Truck, Sparkles, Briefcase, Play, Share2, Copy, Check, Info, Package, Download, X } from "lucide-react";
 import { useCachedData } from "../lib/useCachedData";
 import { supabase } from "../lib/supabaseClient";
 import { API_URL } from "../lib/api";
@@ -10,7 +10,7 @@ import GuideBienvenue from "../components/GuideBienvenue";
 import { guideVu, marquerGuideVu } from "../lib/guide";
 import { obtenirMarque, changerDeVille } from "../lib/marque";
 import { demarrerAudioSolde } from "../lib/audioSolde";
-import { lireVues } from "../lib/nouveautes";
+import { lireVues, ilYa } from "../lib/nouveautes";
 
 const fmt = (n, devise = "USD") => n.toLocaleString("fr-FR") + " " + devise;
 const PRODUITS_PAR_PAGE = 30;
@@ -26,6 +26,34 @@ function Carre({ icone, nom, actif, onClick }) {
       <span className="text-2xl">{icone || "🛍️"}</span>
       <span className="text-[10px] font-bold leading-tight">{nom}</span>
     </button>
+  );
+}
+
+// Une ligne du menu plein écran
+function LigneMenu({ to, onClick, icone, titre, sous, badge }) {
+  const contenu = (
+    <>
+      <span className="w-9 h-9 rounded-lg bg-[#FFF1E5] flex items-center justify-center flex-shrink-0">{icone}</span>
+      <span className="min-w-0 flex-1 text-left">
+        <span className="block text-[13px] font-bold text-[#1B1B1B] leading-tight">{titre}</span>
+        {sous && <span className="block text-[11px] text-gray-500 leading-tight mt-0.5">{sous}</span>}
+      </span>
+      {badge ? <span className="bg-red-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">{badge}</span> : <ChevronRight size={16} className="text-gray-400 flex-shrink-0" />}
+    </>
+  );
+  const classe = "w-full flex items-center gap-3 px-3.5 py-3 border-b border-gray-100 last:border-b-0";
+  return to ? <Link to={to} onClick={onClick} className={classe}>{contenu}</Link> : <button onClick={onClick} className={classe}>{contenu}</button>;
+}
+
+const COULEURS_AVATAR = ["#2F6F8F", "#8F3F7A", "#4A7C59", "#B8651B", "#3F4F9F", "#9F3F3F"];
+const couleurAvatar = (nom = "") => COULEURS_AVATAR[[...nom].reduce((a, c) => a + c.charCodeAt(0), 0) % COULEURS_AVATAR.length];
+
+function CarteSection({ titre, children }) {
+  return (
+    <div className="px-3 pt-4">
+      <p className="text-[10.5px] font-extrabold tracking-wider text-gray-500 mb-1.5 px-1">{titre}</p>
+      <div className="bg-white rounded-2xl shadow-sm overflow-hidden">{children}</div>
+    </div>
   );
 }
 
@@ -58,6 +86,33 @@ export default function Accueil() {
     const vues = lireVues();
     return (nouveautes || []).some((n) => !vues.has(n.id) && new Date(n.expire_le).getTime() > Date.now());
   })();
+
+  // Rangée « Mali mupya » : un rond par boutique (anneau orange = pas encore vu)
+  const groupesMali = useMemo(() => {
+    const vues = lireVues();
+    const maintenant = Date.now();
+    const m = new Map();
+    for (const n of nouveautes || []) {
+      if (new Date(n.expire_le).getTime() <= maintenant) continue;
+      const cle = n.boutique_id || "tonabk";
+      if (!m.has(cle)) m.set(cle, { cle, nom: n.auteur_nom || "TonaBk", logo_url: n.logo_url, items: [] });
+      m.get(cle).items.push(n);
+    }
+    const liste = [...m.values()];
+    for (const g of liste) {
+      g.items.sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+      g.derniere = g.items[g.items.length - 1];
+      g.nonVue = g.items.some((x) => !vues.has(x.id));
+    }
+    return liste.sort(
+      (a, b) => (a.cle === "tonabk" ? -1 : 0) - (b.cle === "tonabk" ? -1 : 0) ||
+        Number(b.nonVue) - Number(a.nonVue) ||
+        new Date(b.derniere.created_at) - new Date(a.derniere.created_at)
+    );
+  }, [nouveautes]);
+
+  const dejaInstalle = typeof window !== "undefined" &&
+    (window.matchMedia?.("(display-mode: standalone)").matches || window.navigator.standalone === true);
 
   useEffect(() => {
     async function verifierMaBoutique() {
@@ -201,106 +256,75 @@ export default function Accueil() {
 
       {!dedans && (
         <>
-      <div className="bg-gradient-to-b from-[#F5720C] to-[#C9560A] px-4 lg:px-8 pt-3 pb-4">
-        <div className="flex items-center justify-between mb-1 max-w-3xl mx-auto lg:mx-0">
+      {/* En-tête réduit : logo, menu et recherche seulement */}
+      <div className="bg-gradient-to-b from-[#F5720C] to-[#C9560A] px-4 lg:px-8 pt-3 pb-3.5">
+        <div className="flex items-center justify-between mb-2.5 max-w-3xl mx-auto lg:mx-0">
           <span className="text-xl font-extrabold text-white">
             {marque.prefixe}<span className="bg-white text-[#1B1B1B] px-1 rounded">{marque.suffixe}</span>
           </span>
-          <div className="flex items-center gap-2 relative mr-12">
-            {maBoutique && (
-              <Link
-                to="/boutique/gerer"
-                className="flex items-center gap-1 bg-white/20 rounded-full pl-2 pr-2.5 py-1.5"
-              >
-                <Store size={13} className="text-white" />
-                <span className="text-[10px] font-bold text-white whitespace-nowrap">Entrer dans boutique</span>
-              </Link>
-            )}
-            <button
-              onClick={() => setMenuOuvert((v) => !v)}
-              className="relative w-11 h-11 rounded-full bg-white/25 flex items-center justify-center flex-shrink-0"
-            >
-              <Menu size={24} className="text-white" />
-              {nouveautesNonVues && <span className="absolute top-1 right-1 w-3 h-3 rounded-full bg-red-500 border-2 border-[#F5720C]" />}
-            </button>
-
-            {menuOuvert && (
-              <>
-                <div className="fixed inset-0 z-40" onClick={() => setMenuOuvert(false)} />
-                <div className="absolute top-[52px] right-0 bg-white rounded-xl shadow-lg overflow-hidden z-50 w-48">
-                  <Link
-                    to="/nouveautes"
-                    onClick={() => setMenuOuvert(false)}
-                    className="flex items-center gap-2 px-4 py-3 text-xs font-semibold text-[#1B1B1B] border-b border-gray-100"
-                  >
-                    <Sparkles size={14} className="text-[#F5720C]" /> Mali mupya
-                    {nouveautesNonVues && <span className="ml-auto w-2 h-2 rounded-full bg-red-500" />}
-                  </Link>
-                  <Link
-                    to="/kisakoshi"
-                    onClick={() => setMenuOuvert(false)}
-                    className="flex items-center gap-2 px-4 py-3 text-xs font-semibold text-[#1B1B1B] border-b border-gray-100"
-                  >
-                    <Briefcase size={14} className="text-[#F5720C]" /> Kisakoshi
-                  </Link>
-                  <Link
-                    to="/boutique/populaires"
-                    onClick={() => setMenuOuvert(false)}
-                    className="flex items-center gap-2 px-4 py-3 text-xs font-semibold text-[#1B1B1B] border-b border-gray-100"
-                  >
-                    <Store size={14} className="text-[#F5720C]" /> Boutiques
-                  </Link>
-                  <Link
-                    to="/mes-commandes"
-                    onClick={() => setMenuOuvert(false)}
-                    className="flex items-center gap-2 px-4 py-3 text-xs font-semibold text-[#1B1B1B] border-b border-gray-100"
-                  >
-                    <Truck size={14} className="text-[#F5720C]" /> Commandes
-                  </Link>
-                  <Link to="/requete" onClick={() => setMenuOuvert(false)} className="flex items-center gap-2 px-4 py-3 text-xs font-semibold text-[#1B1B1B] border-b border-gray-100"><Search size={14} className="text-[#F5720C]" /> Requête</Link>
-                  <Link
-                    to="/expeditions"
-                    onClick={() => setMenuOuvert(false)}
-                    className="flex items-center gap-2 px-4 py-3 text-xs font-semibold text-[#1B1B1B] border-b border-gray-100"
-                  >
-                    <Package size={14} className="text-[#F5720C]" /> Expédition de colis
-                  </Link>
-                  <button
-                    onClick={() => { setMenuOuvert(false); setGuideOuvert(true); }}
-                    className="w-full flex items-center gap-2 px-4 py-3 text-xs font-semibold text-[#1B1B1B]"
-                  >
-                    <Info size={14} className="text-[#F5720C]" /> Comment ça marche ?
-                  </button>
-                </div>
-              </>
-            )}
-          </div>
+          <button
+            onClick={() => setMenuOuvert(true)}
+            aria-label="Menu"
+            className="relative w-11 h-11 rounded-full bg-white/25 flex items-center justify-center flex-shrink-0"
+          >
+            <Menu size={24} className="text-white" />
+            {nouveautesNonVues && <span className="absolute top-1 right-1 w-3 h-3 rounded-full bg-red-500 border-2 border-[#F5720C]" />}
+          </button>
         </div>
-        <p className="text-[16px] text-white/80 mb-1">Grand marché du Kivu</p>
-        <button
-          onClick={() => changerDeVille(marque.autreVilleCle)}
-          className="inline-flex items-center gap-0.5 mb-2.5 text-[11px] font-semibold text-white/80"
-        >
-          Passer vers {marque.autreMarque} <ChevronRight size={12} />
-        </button>
         <Link to="/boutique/recherche" className="max-w-3xl bg-white rounded-lg flex items-center gap-2 px-3 py-2.5 text-xs text-gray-400">
           <Search size={15} /> Chaussures, smartphone, riz...
         </Link>
-
       </div>
 
+      {/* Mali mupya en avant : une rangée de ronds de boutiques */}
+      {groupesMali.length > 0 && (
+        <div className="pt-3">
+          <div className="flex items-baseline justify-between px-3 lg:px-8 mb-2">
+            <p className="text-sm font-extrabold text-[#1B1B1B]">Mali mupya <span className="text-[11px] font-medium text-gray-500 ml-1">Nouveautés des boutiques</span></p>
+            <Link to="/nouveautes" className="text-[11px] font-bold text-[#F5720C]">Voir tout</Link>
+          </div>
+          <div className="flex gap-3 px-3 lg:px-8 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {groupesMali.slice(0, 15).map((g) => (
+              <Link key={g.cle} to={`/nouveautes?b=${encodeURIComponent(g.cle)}`} className="flex-shrink-0 w-[64px] text-center">
+                <div className={`rounded-full p-[2.5px] mx-auto w-[58px] h-[58px] ${g.nonVue ? "bg-[#F5720C]" : "bg-gray-300"}`}>
+                  <div className="rounded-full bg-white p-[2px] w-full h-full">
+                    {g.logo_url ? (
+                      <img src={g.logo_url} alt="" loading="lazy" className="w-full h-full rounded-full object-cover" />
+                    ) : (
+                      <div className="w-full h-full rounded-full text-white text-sm font-extrabold flex items-center justify-center" style={{ background: couleurAvatar(g.nom) }}>
+                        {g.nom.slice(0, 2).toUpperCase()}
+                      </div>
+                    )}
+                  </div>
+                </div>
+                <p className="text-[10px] font-semibold text-[#1B1B1B] truncate mt-1">{g.nom}</p>
+                <p className="text-[9px] text-gray-400 truncate">{g.nonVue ? ilYa(g.derniere.created_at) : "vu"}</p>
+              </Link>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Une seule bannière en vedette : les soldes */}
       <Link
         to="/soldes"
         onClick={() => demarrerAudioSolde()}
-        className="mx-3 lg:mx-8 mt-3 flex items-center gap-2 bg-[#1B1B1B] rounded-xl px-4 py-3 max-w-3xl"
+        className="mx-3 lg:mx-8 mt-3 flex items-center gap-2 bg-[#FFF3E8] border border-[#F5720C]/40 rounded-full px-4 py-2.5 max-w-3xl"
       >
-        <Flame size={18} className="text-[#F5720C]" />
-        <span className="text-xs font-extrabold text-white">Voir les Soldes du moment</span>
-        <ChevronRight size={14} className="text-white/60 ml-auto" />
+        <Flame size={16} className="text-[#F5720C]" />
+        <span className="text-xs font-extrabold text-[#C9560A]">Soldes du moment</span>
+        <ChevronRight size={14} className="text-[#C9560A]/70 ml-auto" />
       </Link>
 
       {/* Ligne de catégories : "Tous les articles" puis les catégories, à faire défiler vers la droite */}
       <div className="flex items-center gap-2 px-3 lg:px-8 pt-4 pb-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <button
+          onClick={() => setTiktokOuvert(true)}
+          disabled={produits.length === 0}
+          className="flex-shrink-0 whitespace-nowrap text-xs font-bold px-3.5 py-1.5 rounded-full bg-[#1B1B1B] text-white flex items-center gap-1.5 disabled:opacity-40"
+        >
+          <Play size={11} className="text-[#F5720C]" fill="#F5720C" /> TikTok
+        </button>
         <button onClick={() => aller(null)} className={classeChip(categorieId === null)}>
           Tous les articles
         </button>
@@ -364,14 +388,16 @@ export default function Accueil() {
         </p>
       )}
 
-      {produits.length > 0 && (
+      {produits.length > 0 && (dedans || lienRayon) && (
         <div className="px-3 lg:px-8 pb-2.5 flex flex-wrap gap-2">
-          <button
-            onClick={() => setTiktokOuvert(true)}
-            className="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-[#1B1B1B] text-white text-xs font-extrabold rounded-xl px-4 py-2.5"
-          >
-            <Play size={14} className="text-[#F5720C]" fill="#F5720C" /> Voir en mode TikTok
-          </button>
+          {dedans && (
+            <button
+              onClick={() => setTiktokOuvert(true)}
+              className="flex items-center justify-center gap-1.5 bg-[#1B1B1B] text-white text-xs font-extrabold rounded-xl px-4 py-2.5"
+            >
+              <Play size={13} className="text-[#F5720C]" fill="#F5720C" /> TikTok
+            </button>
+          )}
           {lienRayon && (
             <>
               <button
@@ -417,12 +443,11 @@ export default function Accueil() {
             <div className="bg-[#F6F6F6] h-24 lg:h-36 flex items-center justify-center text-3xl">
               {p.photo_url ? <img src={p.photo_thumb_url || p.photo_url} className="w-full h-full object-cover" /> : "📦"}
             </div>
-            <div className="p-2.5">
-              <p className="text-[11.5px] text-gray-800 font-medium leading-tight h-8 overflow-hidden">{p.nom}</p>
-              <p className="text-sm font-extrabold mt-1">{fmt(p.prix_gros || p.prix, p.devise)}</p>
-              <p className="text-[9px] font-semibold text-[#F5720C] mt-0.5">Voir détails →</p>
-              <div className="flex items-center gap-1">
-                <p className="text-[9px] text-gray-400">{p.boutiques?.nom}</p>
+            <div className="px-2.5 pt-2 pb-2.5">
+              <p className="text-[12px] text-gray-800 font-medium leading-snug" style={{ display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{p.nom}</p>
+              <p className="text-sm font-extrabold mt-0.5">{fmt(p.prix_gros || p.prix, p.devise)}</p>
+              <div className="flex items-center gap-1 mt-0.5">
+                <p className="text-[9.5px] text-gray-400 truncate">{p.boutiques?.nom}</p>
                 {p.boutiques?.certifiee && <BadgeCheck size={10} className="text-[#F5720C]" />}
               </div>
             </div>
@@ -529,6 +554,42 @@ export default function Accueil() {
       </a>
 
         </>
+      )}
+
+      {menuOuvert && (
+        <div className="fixed inset-0 z-[70] bg-[#F3F3F3] overflow-y-auto">
+          <div className="bg-gradient-to-b from-[#F5720C] to-[#C9560A] px-4 pt-4 pb-4 flex items-center justify-between sticky top-0 z-10">
+            <div>
+              <p className="text-lg font-extrabold text-white leading-tight">Menu</p>
+              <p className="text-[12px] text-white/85">Grand marché du Kivu</p>
+            </div>
+            <button onClick={() => setMenuOuvert(false)} aria-label="Fermer" className="w-10 h-10 rounded-full bg-white/25 flex items-center justify-center">
+              <X size={20} className="text-white" />
+            </button>
+          </div>
+          <div className="max-w-xl mx-auto pb-24">
+            <CarteSection titre="EXPLORER">
+              <LigneMenu to="/nouveautes" onClick={() => setMenuOuvert(false)} icone={<Sparkles size={17} className="text-[#F5720C]" />} titre="Mali mupya" sous="Les nouveautés publiées par les boutiques" badge={nouveautesNonVues ? "Nouveau" : null} />
+              <LigneMenu to="/boutique/populaires" onClick={() => setMenuOuvert(false)} icone={<Store size={17} className="text-[#F5720C]" />} titre="Boutiques" sous="Parcourir par catégorie" />
+              <LigneMenu to="/kisakoshi" onClick={() => setMenuOuvert(false)} icone={<Briefcase size={17} className="text-[#F5720C]" />} titre="Kisakoshi" />
+            </CarteSection>
+            <CarteSection titre="MES ACTIVITÉS">
+              {maBoutique && (
+                <LigneMenu to="/boutique/gerer" onClick={() => setMenuOuvert(false)} icone={<Store size={17} className="text-[#F5720C]" />} titre="Entrer dans ma boutique" sous="Gérer mes articles" />
+              )}
+              <LigneMenu to="/mes-commandes" onClick={() => setMenuOuvert(false)} icone={<Truck size={17} className="text-[#F5720C]" />} titre="Commandes" sous="Suivre mes commandes" />
+              <LigneMenu to="/requete" onClick={() => setMenuOuvert(false)} icone={<Search size={17} className="text-[#F5720C]" />} titre="Requête" sous="Publier ou suivre une demande" />
+              <LigneMenu to="/expeditions" onClick={() => setMenuOuvert(false)} icone={<Package size={17} className="text-[#F5720C]" />} titre="Expédition de colis" sous="Envoyer un colis" />
+            </CarteSection>
+            <CarteSection titre="APPLICATION">
+              {!dejaInstalle && (
+                <LigneMenu onClick={() => { setMenuOuvert(false); window.dispatchEvent(new Event("tonabk:installer")); }} icone={<Download size={17} className="text-[#F5720C]" />} titre="Installer l'application" />
+              )}
+              <LigneMenu onClick={() => { setMenuOuvert(false); changerDeVille(marque.autreVilleCle); }} icone={<ChevronRight size={17} className="text-[#F5720C]" />} titre={`Passer vers ${marque.autreMarque}`} />
+              <LigneMenu onClick={() => { setMenuOuvert(false); setGuideOuvert(true); }} icone={<Info size={17} className="text-[#F5720C]" />} titre="Aide : comment ça marche ?" />
+            </CarteSection>
+          </div>
+        </div>
       )}
 
       {guideOuvert && <GuideBienvenue onFermer={fermerGuide} />}

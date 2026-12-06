@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { Download, X, Share } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { X, Share } from "lucide-react";
 import { obtenirMarque } from "../lib/marque";
 
 function estIOS() {
@@ -25,8 +25,6 @@ export default function InstallButton() {
     return () => window.removeEventListener("beforeinstallprompt", handler);
   }, []);
 
-  if (installe) return null;
-
   const handleClick = async () => {
     if (estIOS()) {
       setAfficherInstructionsIOS(true);
@@ -43,15 +41,19 @@ export default function InstallButton() {
     }
   };
 
+  // L'installation se lance depuis le menu de l'accueil (« Installer l'application »)
+  const refClic = useRef(handleClick);
+  refClic.current = handleClick;
+  useEffect(() => {
+    const ouvrir = () => refClic.current();
+    window.addEventListener("tonabk:installer", ouvrir);
+    return () => window.removeEventListener("tonabk:installer", ouvrir);
+  }, []);
+
+  if (installe) return null;
+
   return (
     <>
-      <button
-        onClick={handleClick}
-        className="fixed top-3 right-3 z-50 w-9 h-9 rounded-full bg-[#1B1B1B] shadow-lg flex items-center justify-center"
-        aria-label="Installer l'application"
-      >
-        <Download size={16} className="text-white" />
-      </button>
 
       {afficherInstructionsIOS && (
         <div className="fixed inset-0 z-50 bg-black/50 flex items-end" onClick={() => setAfficherInstructionsIOS(false)}>

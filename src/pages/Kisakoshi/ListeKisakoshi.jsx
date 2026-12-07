@@ -1,6 +1,6 @@
 // Kisakoshi (la valise) : des lots d'articles présentés comme des statuts WhatsApp (photos, message, prix, contact).
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { ArrowLeft, BadgeCheck, Phone, Store, Truck, X } from "lucide-react";
 import { API_URL } from "../../lib/api";
 import { useCachedData } from "../../lib/useCachedData";
@@ -168,6 +168,17 @@ export default function ListeKisakoshi() {
     marquerVue(id);
     setVues(lireVues());
   }, []);
+
+  // Arrivée depuis un rond de la page d'accueil (?b=<boutique>) : on ouvre directement ses Kisakoshi
+  const [params] = useSearchParams();
+  const demande = params.get("b");
+  const dejaOuvert = useRef(false);
+  useEffect(() => {
+    if (!demande || dejaOuvert.current || groupes.length === 0) return;
+    const idx = groupes.findIndex((g) => String(g.cle) === demande);
+    dejaOuvert.current = true;
+    if (idx >= 0) setOuvert(idx);
+  }, [demande, groupes]);
 
   return (
     <div className="min-h-screen bg-[#F3F3F3] pb-24">

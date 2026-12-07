@@ -11,6 +11,7 @@ import { guideVu, marquerGuideVu } from "../lib/guide";
 import { obtenirMarque, changerDeVille } from "../lib/marque";
 import { demarrerAudioSolde } from "../lib/audioSolde";
 import { lireVues, ilYa } from "../lib/nouveautes";
+import { lireVues as lireVuesKisa, ilYa as ilYaKisa } from "../lib/kisakoshi";
 
 const fmt = (n, devise = "USD") => n.toLocaleString("fr-FR") + " " + devise;
 const PRODUITS_PAR_PAGE = 30;
@@ -54,6 +55,26 @@ function CarteSection({ titre, children }) {
       <p className="text-[10.5px] font-extrabold tracking-wider text-gray-500 mb-1.5 px-1">{titre}</p>
       <div className="bg-white rounded-2xl shadow-sm overflow-hidden">{children}</div>
     </div>
+  );
+}
+
+function RondStory({ to, onClick, actif, image, nom, legende, legendeOrange }) {
+  return (
+    <Link to={to} onClick={onClick} className="flex-shrink-0 w-[64px] text-center">
+      <div className={`rounded-full p-[2.5px] mx-auto w-[58px] h-[58px] ${actif ? "bg-[#F5720C]" : "bg-gray-300"}`}>
+        <div className="rounded-full bg-white p-[2px] w-full h-full">
+          {image ? (
+            <img src={image} alt="" loading="lazy" className="w-full h-full rounded-full object-cover" />
+          ) : (
+            <div className="w-full h-full rounded-full text-white text-sm font-extrabold flex items-center justify-center" style={{ background: couleurAvatar(nom || "T") }}>
+              {(nom || "T").slice(0, 2).toUpperCase()}
+            </div>
+          )}
+        </div>
+      </div>
+      <p className="text-[10px] font-semibold text-[#1B1B1B] truncate mt-1">{nom}</p>
+      <p className={`text-[9px] truncate ${legendeOrange ? "font-extrabold text-[#F5720C]" : "text-gray-400"}`}>{legende}</p>
+    </Link>
   );
 }
 
@@ -110,6 +131,32 @@ export default function Accueil() {
         new Date(b.derniere.created_at) - new Date(a.derniere.created_at)
     );
   }, [nouveautes]);
+
+  // Onglets de la rangée en ronds : Mali mupya | Soldes | Kisakoshi
+  const [ongletMali, setOngletMali] = useState("mali");
+  const { data: soldesData } = useCachedData("soldes", `${API_URL}/api/soldes`);
+  const { data: kisaData } = useCachedData("kisakoshi", `${API_URL}/api/kisakoshi`);
+  const soldesActifs = useMemo(
+    () => (soldesData || []).filter((s) => new Date(s.expire_le).getTime() > Date.now()),
+    [soldesData]
+  );
+  const groupesKisa = useMemo(() => {
+    const vues = lireVuesKisa();
+    const maintenant = Date.now();
+    const m = new Map();
+    for (const n of kisaData || []) {
+      if (new Date(n.expire_le).getTime() <= maintenant) continue;
+      if (!m.has(n.boutique_id)) m.set(n.boutique_id, { cle: n.boutique_id, nom: n.auteur_nom || "Boutique", logo_url: n.logo_url, items: [] });
+      m.get(n.boutique_id).items.push(n);
+    }
+    const liste = [...m.values()];
+    for (const g of liste) {
+      g.items.sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+      g.derniere = g.items[g.items.length - 1];
+      g.nonVue = g.items.some((x) => !vues.has(x.id));
+    }
+    return liste.sort((a, b) => Number(b.nonVue) - Number(a.nonVue) || new Date(b.derniere.created_at) - new Date(a.derniere.created_at));
+  }, [kisaData]);
 
   const dejaInstalle = typeof window !== "undefined" &&
     (window.matchMedia?.("(display-mode: standalone)").matches || window.navigator.standalone === true);
@@ -276,45 +323,55 @@ export default function Accueil() {
         </Link>
       </div>
 
-      {/* Mali mupya en avant : une rangée de ronds de boutiques */}
-      {groupesMali.length > 0 && (
-        <div className="pt-3">
-          <div className="flex items-baseline justify-between px-3 lg:px-8 mb-2">
-            <p className="text-sm font-extrabold text-[#1B1B1B]">Mali mupya <span className="text-[11px] font-medium text-gray-500 ml-1">Nouveautés des boutiques</span></p>
-            <Link to="/nouveautes" className="text-[11px] font-bold text-[#F5720C]">Voir tout</Link>
+      {/* Rangée en ronds avec onglets : Mali mupya | Soldes | Kisakoshi */}
+      <div className="pt-3">
+        <div className="flex items-center gap-2 px-3 lg:px-8 mb-2.5">
+          <div className="flex items-center gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden flex-1">
+            <button onClick={() => setOngletMali("mali")} className={classeChip(ongletMali === "mali")}>Mali mupya</button>
+            <button onClick={() => setOngletMali("soldes")} className={classeChip(ongletMali === "soldes")}>Soldes</button>
+            <button onClick={() => setOngletMali("kisakoshi")} className={classeChip(ongletMali === "kisakoshi")}>Kisakoshi</button>
           </div>
-          <div className="flex gap-3 px-3 lg:px-8 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {groupesMali.slice(0, 15).map((g) => (
-              <Link key={g.cle} to={`/nouveautes?b=${encodeURIComponent(g.cle)}`} className="flex-shrink-0 w-[64px] text-center">
-                <div className={`rounded-full p-[2.5px] mx-auto w-[58px] h-[58px] ${g.nonVue ? "bg-[#F5720C]" : "bg-gray-300"}`}>
-                  <div className="rounded-full bg-white p-[2px] w-full h-full">
-                    {g.logo_url ? (
-                      <img src={g.logo_url} alt="" loading="lazy" className="w-full h-full rounded-full object-cover" />
-                    ) : (
-                      <div className="w-full h-full rounded-full text-white text-sm font-extrabold flex items-center justify-center" style={{ background: couleurAvatar(g.nom) }}>
-                        {g.nom.slice(0, 2).toUpperCase()}
-                      </div>
-                    )}
-                  </div>
-                </div>
-                <p className="text-[10px] font-semibold text-[#1B1B1B] truncate mt-1">{g.nom}</p>
-                <p className="text-[9px] text-gray-400 truncate">{g.nonVue ? ilYa(g.derniere.created_at) : "vu"}</p>
-              </Link>
-            ))}
-          </div>
+          <Link
+            to={ongletMali === "mali" ? "/nouveautes" : ongletMali === "soldes" ? "/soldes" : "/kisakoshi"}
+            onClick={() => { if (ongletMali === "soldes") demarrerAudioSolde(); }}
+            className="text-[11px] font-bold text-[#F5720C] flex-shrink-0"
+          >
+            Voir tout
+          </Link>
         </div>
-      )}
 
-      {/* Une seule bannière en vedette : les soldes */}
-      <Link
-        to="/soldes"
-        onClick={() => demarrerAudioSolde()}
-        className="mx-3 lg:mx-8 mt-3 flex items-center gap-2 bg-[#FFF3E8] border border-[#F5720C]/40 rounded-full px-4 py-2.5 max-w-3xl"
-      >
-        <Flame size={16} className="text-[#F5720C]" />
-        <span className="text-xs font-extrabold text-[#C9560A]">Soldes du moment</span>
-        <ChevronRight size={14} className="text-[#C9560A]/70 ml-auto" />
-      </Link>
+        <div className="flex gap-3 px-3 lg:px-8 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden min-h-[96px]">
+          {ongletMali === "mali" && groupesMali.slice(0, 15).map((g) => (
+            <RondStory key={g.cle} to={`/nouveautes?b=${encodeURIComponent(g.cle)}`} actif={g.nonVue} image={g.logo_url} nom={g.nom} legende={g.nonVue ? ilYa(g.derniere.created_at) : "vu"} />
+          ))}
+
+          {ongletMali === "soldes" && soldesActifs.slice(0, 20).map((s) => {
+            const pct = s.prix_normal > 0 ? Math.round(100 - (s.prix_solde / s.prix_normal) * 100) : 0;
+            return (
+              <RondStory
+                key={s.id}
+                to={`/soldes/${s.id}`}
+                onClick={() => demarrerAudioSolde()}
+                actif
+                image={s.photo_url || s.photos?.[0]}
+                nom={s.titre}
+                legende={pct > 0 ? `-${pct}%` : "Solde"}
+                legendeOrange
+              />
+            );
+          })}
+
+          {ongletMali === "kisakoshi" && groupesKisa.slice(0, 15).map((g) => (
+            <RondStory key={g.cle} to={`/kisakoshi?b=${encodeURIComponent(g.cle)}`} actif={g.nonVue} image={g.derniere.photos?.[0] || g.logo_url} nom={g.nom} legende={g.nonVue ? ilYaKisa(g.derniere.created_at) : "vu"} />
+          ))}
+
+          {((ongletMali === "mali" && groupesMali.length === 0) ||
+            (ongletMali === "soldes" && soldesActifs.length === 0) ||
+            (ongletMali === "kisakoshi" && groupesKisa.length === 0)) && (
+            <p className="text-xs text-gray-400 py-6">Rien pour l'instant, revenez bientôt 👀</p>
+          )}
+        </div>
+      </div>
 
       {/* Ligne de catégories : "Tous les articles" puis les catégories, à faire défiler vers la droite */}
       <div className="flex items-center gap-2 px-3 lg:px-8 pt-4 pb-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">

@@ -118,9 +118,11 @@ function Visionneuse({ groupes, depart, onFermer, onVue }) {
           >
             <Truck size={14} /> Livre-moi
           </button>
-          <Link to={`/boutique/${groupe.boutique_id}`} className="flex items-center gap-1.5 bg-white/20 text-white text-xs font-bold rounded-full px-4 py-2">
+{groupe.boutique_id && (
+                      <Link to={`/boutique/${groupe.boutique_id}`} className="flex items-center gap-1.5 bg-white/20 text-white text-xs font-bold rounded-full px-4 py-2">
             <Store size={14} /> Voir la boutique
           </Link>
+          )}
         </div>
       </div>
     </div>
@@ -146,7 +148,7 @@ export default function ListeKisakoshi() {
     const m = new Map();
     for (const n of data || []) {
       if (new Date(n.expire_le).getTime() <= maintenant) continue;
-      const cle = n.boutique_id;
+      const cle = n.groupe || n.boutique_id; // les valises TonaBk sont regroupées par genre (TonaBk Femme, TonaBk Homme…)
       if (!m.has(cle)) m.set(cle, { cle, boutique_id: n.boutique_id, nom: n.auteur_nom, logo_url: n.logo_url, certifiee: n.certifiee, telephone: n.telephone, items: [] });
       m.get(cle).items.push(n);
     }

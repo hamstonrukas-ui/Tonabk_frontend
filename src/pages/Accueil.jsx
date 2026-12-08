@@ -306,10 +306,23 @@ export default function Accueil() {
         <>
       {/* En-tête réduit : logo, menu et recherche seulement */}
       <div className="bg-gradient-to-b from-[#F5720C] to-[#C9560A] px-4 lg:px-8 pt-3 pb-3.5">
-        <div className="flex items-center justify-between mb-2.5 max-w-3xl mx-auto lg:mx-0">
-          <span className="text-xl font-extrabold text-white">
-            {marque.prefixe}<span className="bg-white text-[#1B1B1B] px-1 rounded">{marque.suffixe}</span>
-          </span>
+        <div className="flex items-center justify-between gap-3 mb-2.5 max-w-3xl mx-auto lg:mx-0">
+          <div className="min-w-0">
+            <span className="text-xl font-extrabold text-white">
+              {marque.prefixe}<span className="bg-white text-[#1B1B1B] px-1 rounded">{marque.suffixe}</span>
+            </span>
+            <p className="text-[13px] font-medium text-white/85 leading-tight mt-0.5">Grand marché du Kivu</p>
+          </div>
+          <div className="flex items-center gap-2 flex-shrink-0">
+          {!dejaInstalle && (
+            <button
+              onClick={() => window.dispatchEvent(new Event("tonabk:installer"))}
+              aria-label="Installer l'application"
+              className="w-11 h-11 rounded-full bg-[#1B1B1B] shadow-lg flex items-center justify-center"
+            >
+              <Download size={19} className="text-white" />
+            </button>
+          )}
           <button
             onClick={() => setMenuOuvert(true)}
             aria-label="Menu"
@@ -318,6 +331,7 @@ export default function Accueil() {
             <Menu size={24} className="text-white" />
             {nouveautesNonVues && <span className="absolute top-1 right-1 w-3 h-3 rounded-full bg-red-500 border-2 border-[#F5720C]" />}
           </button>
+          </div>
         </div>
         <Link to="/boutique/recherche" className="max-w-3xl bg-white rounded-lg flex items-center gap-2 px-3 py-2.5 text-xs text-gray-400">
           <Search size={15} /> Chaussures, smartphone, riz...

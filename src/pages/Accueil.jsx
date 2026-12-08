@@ -146,8 +146,9 @@ export default function Accueil() {
     const m = new Map();
     for (const n of kisaData || []) {
       if (new Date(n.expire_le).getTime() <= maintenant) continue;
-      if (!m.has(n.boutique_id)) m.set(n.boutique_id, { cle: n.boutique_id, nom: n.auteur_nom || "Boutique", logo_url: n.logo_url, items: [] });
-      m.get(n.boutique_id).items.push(n);
+      const cle = n.groupe || n.boutique_id; // valises TonaBk : un rond par genre
+      if (!m.has(cle)) m.set(cle, { cle, nom: n.auteur_nom || "Boutique", logo_url: n.logo_url, items: [] });
+      m.get(cle).items.push(n);
     }
     const liste = [...m.values()];
     for (const g of liste) {

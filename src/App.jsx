@@ -39,6 +39,10 @@ import ListeNouveautes from "./pages/Nouveautes/ListeNouveautes";
 import PublierNouveaute from "./pages/Nouveautes/PublierNouveaute";
 import ListeKisakoshi from "./pages/Kisakoshi/ListeKisakoshi";
 import PublierKisakoshi from "./pages/Kisakoshi/PublierKisakoshi";
+import ListeStyles from "./pages/Styles/ListeStyles";
+import DetailStyle from "./pages/Styles/DetailStyle";
+import PublierStyle from "./pages/Styles/PublierStyle";
+import MesStyles from "./pages/Styles/MesStyles";
 import RechercheBoutique from "./pages/Boutique/Recherche";
 import Populaires from "./pages/Boutique/Populaires";
 
@@ -133,6 +137,11 @@ export default function App() {
           <Route path="/studio-video" element={<AppLayout><StudioVideo /></AppLayout>} />
           <Route path="/kisakoshi" element={<AppLayout><ListeKisakoshi /></AppLayout>} />
           <Route path="/kisakoshi/publier" element={<AppLayout><PublierKisakoshi /></AppLayout>} />
+          <Route path="/styles" element={<AppLayout><ListeStyles /></AppLayout>} />
+          <Route path="/styles/c/:slug" element={<AppLayout><ListeStyles /></AppLayout>} />
+          <Route path="/styles/post/:id" element={<AppLayout><DetailStyle /></AppLayout>} />
+          <Route path="/styles/publier" element={<AppLayout><PublierStyle /></AppLayout>} />
+          <Route path="/styles/moi" element={<AppLayout><MesStyles /></AppLayout>} />
 
           {/* Boutique — mini-site d'une boutique précise */}
           <Route path="/boutique/:id" element={<AppLayout><BoutiqueLayout /></AppLayout>}>

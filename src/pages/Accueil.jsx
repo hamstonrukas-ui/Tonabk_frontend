@@ -136,6 +136,7 @@ export default function Accueil() {
   const [ongletMali, setOngletMali] = useState("mali");
   const { data: soldesData } = useCachedData("soldes", `${API_URL}/api/soldes`);
   const { data: kisaData } = useCachedData("kisakoshi", `${API_URL}/api/kisakoshi`);
+  const { data: stylesCats } = useCachedData("styles-categories", `${API_URL}/api/styles/categories`);
   const soldesActifs = useMemo(
     () => (soldesData || []).filter((s) => new Date(s.expire_le).getTime() > Date.now()),
     [soldesData]
@@ -338,16 +339,17 @@ export default function Accueil() {
         </Link>
       </div>
 
-      {/* Rangée en ronds avec onglets : Mali mupya | Soldes | Kisakoshi */}
+      {/* Rangée en ronds avec onglets : Mali mupya | Soldes | Kisakoshi | Styles */}
       <div className="pt-3">
         <div className="flex items-center gap-2 px-3 lg:px-8 mb-2.5">
           <div className="flex items-center gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden flex-1">
             <button onClick={() => setOngletMali("mali")} className={classeChip(ongletMali === "mali")}>Mali mupya</button>
             <button onClick={() => setOngletMali("soldes")} className={classeChip(ongletMali === "soldes")}>Soldes</button>
             <button onClick={() => setOngletMali("kisakoshi")} className={classeChip(ongletMali === "kisakoshi")}>Kisakoshi</button>
+            <button onClick={() => setOngletMali("styles")} className={classeChip(ongletMali === "styles")}>Styles</button>
           </div>
           <Link
-            to={ongletMali === "mali" ? "/nouveautes" : ongletMali === "soldes" ? "/soldes" : "/kisakoshi"}
+            to={ongletMali === "mali" ? "/nouveautes" : ongletMali === "soldes" ? "/soldes" : ongletMali === "styles" ? "/styles" : "/kisakoshi"}
             onClick={() => { if (ongletMali === "soldes") demarrerAudioSolde(); }}
             className="text-[11px] font-bold text-[#F5720C] flex-shrink-0"
           >
@@ -380,9 +382,22 @@ export default function Accueil() {
             <RondStory key={g.cle} to={`/kisakoshi?b=${encodeURIComponent(g.cle)}`} actif={g.nonVue} image={g.derniere.photos?.[0] || g.logo_url} nom={g.nom} legende={g.nonVue ? ilYaKisa(g.derniere.created_at) : "vu"} />
           ))}
 
+          {ongletMali === "styles" && (Array.isArray(stylesCats) ? stylesCats : []).map((c) => (
+            <Link key={c.id} to={`/styles/c/${c.slug}`} className="flex-shrink-0 w-[64px] text-center">
+              <div className="rounded-full p-[2.5px] mx-auto w-[58px] h-[58px] bg-gradient-to-br from-[#F5720C] to-[#E0457B]">
+                <div className="rounded-full bg-white p-[2px] w-full h-full">
+                  {c.photo ? <img src={c.photo} alt="" loading="lazy" className="w-full h-full rounded-full object-cover" /> : <div className="w-full h-full rounded-full bg-orange-50 flex items-center justify-center text-2xl">{c.emoji}</div>}
+                </div>
+              </div>
+              <p className="text-[10px] font-semibold text-[#1B1B1B] truncate mt-1">{c.nom}</p>
+              <p className="text-[9px] font-bold text-[#F5720C]">{c.nb ? `${c.nb} style${c.nb > 1 ? "s" : ""}` : "Nouveau"}</p>
+            </Link>
+          ))}
+
           {((ongletMali === "mali" && groupesMali.length === 0) ||
             (ongletMali === "soldes" && soldesActifs.length === 0) ||
-            (ongletMali === "kisakoshi" && groupesKisa.length === 0)) && (
+            (ongletMali === "kisakoshi" && groupesKisa.length === 0) ||
+            (ongletMali === "styles" && !(stylesCats || []).length)) && (
             <p className="text-xs text-gray-400 py-6">Rien pour l'instant, revenez bientôt 👀</p>
           )}
         </div>

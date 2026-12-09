@@ -341,22 +341,24 @@ export default function Accueil() {
 
       {/* Rangée en ronds avec onglets : Mali mupya | Soldes | Kisakoshi | Styles */}
       <div className="pt-3">
-        <div className="flex items-center gap-2 px-3 lg:px-8 mb-2.5">
-          <div className="flex items-center gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden flex-1">
+        <div className="px-3 lg:px-8 mb-1.5">
+          <div className="flex items-center gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             <button onClick={() => setOngletMali("mali")} className={classeChip(ongletMali === "mali")}>Mali mupya</button>
             <button onClick={() => setOngletMali("soldes")} className={classeChip(ongletMali === "soldes")}>Soldes</button>
             <button onClick={() => setOngletMali("kisakoshi")} className={classeChip(ongletMali === "kisakoshi")}>Kisakoshi</button>
             <button onClick={() => setOngletMali("styles")} className={classeChip(ongletMali === "styles")}>Styles</button>
           </div>
+        </div>
+
+        <div className="flex justify-end px-3 lg:px-8 mb-1">
           <Link
             to={ongletMali === "mali" ? "/nouveautes" : ongletMali === "soldes" ? "/soldes" : ongletMali === "styles" ? "/styles" : "/kisakoshi"}
             onClick={() => { if (ongletMali === "soldes") demarrerAudioSolde(); }}
-            className="text-[11px] font-bold text-[#F5720C] flex-shrink-0"
+            className="text-[11px] font-bold text-[#F5720C]"
           >
             Voir tout
           </Link>
         </div>
-
         <div className="flex gap-3 px-3 lg:px-8 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden min-h-[96px]">
           {ongletMali === "mali" && groupesMali.slice(0, 15).map((g) => (
             <RondStory key={g.cle} to={`/nouveautes?b=${encodeURIComponent(g.cle)}`} actif={g.nonVue} image={g.logo_url} nom={g.nom} legende={g.nonVue ? ilYa(g.derniere.created_at) : "vu"} />

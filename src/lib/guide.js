@@ -29,6 +29,11 @@ export const AIDES = {
   location: "Trouvez une maison à louer par quartier. Touchez une maison pour voir les photos et contacter le propriétaire.",
   commandes: "Vous retrouvez ici vos demandes de livraison. Touchez-en une pour reprendre la conversation sur WhatsApp.",
   panier: "Vérifiez vos articles puis envoyez votre commande.",
+  styles: "Ce sont des idées de tenues par occasion : fac, église, cérémonie, rendez-vous… Choisissez une occasion en haut, touchez le cœur pour aimer, la bulle pour commenter. Touchez « Montrer mon style » pour publier votre tenue sans créer de compte.",
+  publier_style: "1) Choisissez l'occasion. 2) Prenez une photo, filmez ou importez. 3) Touchez « Publier mon style ». Pas besoin de compte : votre espace s'ouvre tout seul sur ce téléphone.",
+  mes_styles: "Ici vous retrouvez vos styles et s'ils sont publiés ou en attente de validation. Ajoutez un e-mail et un mot de passe pour les garder si vous changez de téléphone.",
+  creer_boutique: "Remplissez le nom, le téléphone WhatsApp et la ville de votre boutique, puis envoyez. Nous la vérifions, puis vous pouvez ajouter vos articles.",
+  gerer_boutique: "Ici vous ajoutez vos articles avec photo et prix, vous modifiez le stock et vous publiez vos nouveautés.",
   expeditions: "Choisissez votre trajet pour voir sur la carte le chemin que suit votre colis, puis lisez les informations. Touchez le bouton vert pour nous écrire sur WhatsApp et expédier.",
 };
 
@@ -38,12 +43,17 @@ export function idAide(pathname, search = "") {
   if (p === "/") return new URLSearchParams(search).get("sc") ? "rayon" : "accueil";
   if (p === "/boutique" || p === "/boutique/populaires" || p.startsWith("/boutique/categorie/")) return "boutiques";
   if (p.startsWith("/boutique/produit/")) return "produit";
-  if (/^\/boutique\/(creer|gerer|inventaire|recherche|acceder)$/.test(p)) return null;
+  if (/^\/boutique\/(inventaire|recherche|acceder)$/.test(p)) return null;
+  if (p === "/boutique/creer") return "creer_boutique";
+  if (p === "/boutique/gerer") return "gerer_boutique";
   if (/^\/boutique\/[^/]+\/(panier|commande)$/.test(p)) return "panier";
   if (/^\/boutique\/[^/]+$/.test(p)) return "boutique";
   if (p === "/soldes" || p.startsWith("/soldes/")) return "soldes";
   if (p === "/nouveautes") return "mali_mupya";
   if (p === "/kisakoshi") return "kisakoshi";
+  if (p === "/styles/publier") return "publier_style";
+  if (p === "/styles/moi") return "mes_styles";
+  if (p === "/styles" || p.startsWith("/styles/")) return "styles";
   if (p === "/requete") return "requete";
   if (p === "/location") return "location";
   if (p === "/mes-commandes") return "commandes";
